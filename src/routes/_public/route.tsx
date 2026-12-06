@@ -71,15 +71,26 @@ export const Route = createFileRoute("/_public")({
     );
     return {
       links: [{ rel: "stylesheet", href: theme.stylesheet }],
-      scripts: env.VITE_UMAMI_WEBSITE_ID
-        ? [
-            {
-              src: "/stats.js",
-              defer: true,
-              "data-website-id": env.VITE_UMAMI_WEBSITE_ID,
-            },
-          ]
-        : [],
+      scripts: [
+        ...(env.VITE_UMAMI_WEBSITE_ID
+          ? [
+              {
+                src: "/stats.js",
+                defer: true,
+                "data-website-id": env.VITE_UMAMI_WEBSITE_ID,
+              },
+            ]
+          : []),
+        ...(env.VITE_ADSENSE_CLIENT_ID
+          ? [
+              {
+                async: true,
+                crossOrigin: "anonymous" as const,
+                src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${env.VITE_ADSENSE_CLIENT_ID}`,
+              },
+            ]
+          : []),
+      ],
     };
   },
 });
