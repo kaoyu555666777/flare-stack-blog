@@ -5,9 +5,11 @@ import {
   type SitemapPostRow,
 } from "@/features/posts/data/posts.data";
 import { getDb } from "@/lib/db";
+import { clientEnv } from "@/lib/env/client.env";
 import { serverEnv } from "@/lib/env/server.env";
 
 export const SITE_DOCUMENT_CACHE_CONTROL = {
+  ads: "public, max-age=86400, s-maxage=86400",
   feed: "public, max-age=3600, s-maxage=3600",
   manifest: "public, max-age=3600, s-maxage=3600",
   robots: "public, max-age=86400, s-maxage=86400",
@@ -221,6 +223,13 @@ Disallow: /login
 Disallow: /profile
 Disallow: /submit-friend-link
 Sitemap: https://${DOMAIN}/sitemap.xml`;
+}
+
+export function buildAdsTxt() {
+  const { VITE_ADSENSE_CLIENT_ID } = clientEnv();
+  if (!VITE_ADSENSE_CLIENT_ID) return "";
+  const publisherId = VITE_ADSENSE_CLIENT_ID.replace(/^ca-/, "");
+  return `google.com, ${publisherId}, DIRECT, f08c47fec0942fa0`;
 }
 
 export async function buildWebManifest(
